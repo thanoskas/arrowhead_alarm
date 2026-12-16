@@ -1,9 +1,5 @@
 {
   "name": "Arrowhead Alarm Panel",
-  "content_in_root": false,
-  "filename": "arrowhead_alarm.zip",
   "render_readme": true,
-  "domains": ["alarm_control_panel", "binary_sensor", "switch", "button"],
-  "homeassistant": "2023.1.0",
-  "iot_class": "Local Push"
+  "homeassistant": "2023.1.0"
 }

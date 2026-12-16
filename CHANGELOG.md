@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+## [2.2.6] - 2026-12-16
+
+### Added
+
+- **Commands are confirmed before they report success** - arm, disarm, bypass
+  and output commands now wait for the panel's acknowledgement and check the
+  state that follows, instead of reporting success the moment the command left
+  Home Assistant. A command the panel refuses now surfaces as an error instead
+  of a silent no-op. (#13)
+- **Continuous integration** - hassfest, HACS validation and the test suite run
+  on every push and pull request, so a release can no longer go out untested.
+
+### Changed
+
+- **Debug output goes through the Home Assistant logger** - the "Enable debug
+  logging" option is gone from the integration's settings. Turn on debug for
+  `custom_components.arrowhead_alarm` in Home Assistant's logger instead.
+  (#12 - thanks @ZeeBOB)
+- The integration now declares the "Alarm systems" category, so Home Assistant
+  files it with the other alarm integrations.
+
 ## [2.2.5] - 2026-08-21
 
 ### Fixed
