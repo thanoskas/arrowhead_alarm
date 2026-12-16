@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.2.6] - 2026-12-16
 
+### Fixed
+
+- **Zone and area events now reach Home Assistant immediately** (#15) - the
+  panel's unsolicited messages were already parsed as they arrived, but the
+  integration then asked the coordinator for a refresh, which Home Assistant
+  debounces for up to 10 seconds and which issued a second `STATUS` poll for
+  state the integration already had. The parsed state is now published
+  straight away, so a zone opening is in Home Assistant as soon as the panel
+  reports it. Automations that switch lights on zone activity no longer wait.
+
 ### Added
 
 - **Commands are confirmed before they report success** - arm, disarm, bypass
