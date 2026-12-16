@@ -33,5 +33,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install homeassistant pytest pytest-asyncio
+      # tests/conftest.py has an autouse fixture that pulls in
+      # enable_custom_integrations, which only this package provides. It brings
+      # Home Assistant and pytest with it, pinned to matching versions.
+      - run: pip install pytest-homeassistant-custom-component
       - run: pytest
