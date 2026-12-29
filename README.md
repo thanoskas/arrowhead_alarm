@@ -34,7 +34,14 @@
 
 ---
 
-## 🎉 What's New in Version 2.2.7
+## 🎉 What's New in Version 2.2.8
+
+- ✅ **`unbypass_zone` works** - it was bypassing the zone instead
+- ✅ **`arm_stay` and `arm_home` arm in stay mode** - they were arming away
+- ✅ **`refresh_status` works** - it did nothing before
+- 🧹 **14 actions that never worked are gone from the list** - use the area, switch and button entities instead
+
+## What's New in Version 2.2.7
 
 - ✅ **Options take effect** - zones, areas, outputs and auto-detect can now be changed after setup
 - ✅ **Zone names survive** - saving the options no longer erases them
@@ -105,8 +112,6 @@ See [CHANGELOG.md](CHANGELOG.md) for full details.
 | **MODE 4 Protocol** | ❌ | ✅ Full Support |
 | **Individual Areas** | ❌ | ✅ Per-Area Control |
 | **Individual Disarm** | ❌ | ✅ MODE 2 Support |
-| **Keypad Alarms** | ❌ | ✅ Panic/Fire/Medical |
-| **Bulk Operations** | ⚠️ Limited | ✅ Full Support |
 | **Sealed Zones** | ⚠️ Basic | ✅ Enhanced |
 
 ### 🚀 Major Changes
@@ -114,7 +119,7 @@ See [CHANGELOG.md](CHANGELOG.md) for full details.
 - **🎯 ECi-Only Focus**: Streamlined exclusively for ECi Series panels
 - **🚀 MODE 4 Support**: Full support for firmware 10.3.50+ enhanced features
 - **🏠 Individual Area Panels**: Separate alarm panel entity for each configured area
-- **⚡ Enhanced Services**: 36+ services including bulk operations and keypad alarms
+- **⚡ Services**: Arming, zone bypass, outputs, status and custom commands
 - **🔍 Improved Detection**: Better zone detection with sealed zone support
 - **🐛 Bug Fixes**: Numerous fixes for stability and reliability
 - **📊 Better Monitoring**: Health tracking and improved diagnostics
@@ -205,11 +210,10 @@ This integration provides complete Home Assistant support for **Arrowhead ECi Se
 - **Zone Monitoring** - Individual sensors for zone state, alarms, troubles, and bypass
 - **System Status** - AC power, battery, phone line, and system health monitoring
 - **Output Control** - Switches for panel outputs (lights, sirens, automation)
-- **Zone Bypass** - Individual bypass buttons and bulk bypass services
+- **Zone Bypass** - Individual bypass buttons and bypass services
 
 ### 🚀 MODE 4 Enhanced Features (Firmware 10.3.50+)
 
-- **Keypad Alarms** - Trigger panic, fire, and medical alarms
 - **Enhanced Area Commands** - ARMAREA and STAYAREA for better area control
 - **User Tracking** - See which user armed/disarmed each area
 - **Enhanced Timing** - Precise entry/exit delay information
@@ -266,13 +270,13 @@ This integration provides complete Home Assistant support for **Arrowhead ECi Se
 
 1. **Download Files**:
    ```bash
-   wget https://github.com/thanoskas/arrowhead_alarm/archive/refs/tags/v2.2.7.zip
-   unzip v2.2.7.zip
+   wget https://github.com/thanoskas/arrowhead_alarm/archive/refs/tags/v2.2.8.zip
+   unzip v2.2.8.zip
    ```
 
 2. **Copy Integration**:
    ```bash
-   cp -r arrowhead_alarm-2.2.7/custom_components/arrowhead_alarm /config/custom_components/
+   cp -r arrowhead_alarm-2.2.8/custom_components/arrowhead_alarm /config/custom_components/
    ```
 
 3. **Restart Home Assistant** and add the integration through the UI.
@@ -389,57 +393,25 @@ data:
 
 ### Area-Specific Control
 
-```yaml
-# Arm specific area in away mode
-service: arrowhead_alarm.arm_away_area
-data:
-  area: 2
-  user_code: "1 123"  # Optional
-  use_mode_4: true    # Use MODE 4 if available
-
-# Arm specific area in stay mode
-service: arrowhead_alarm.arm_stay_area
-data:
-  area: 1
-  use_mode_4: true
-
-# Disarm specific area
-service: arrowhead_alarm.disarm_area
-data:
-  area: 2
-  user_code: "1 123"
-```
-
-### Keypad Alarms (MODE 4 Only)
+Each area has its own alarm panel entity:
 
 ```yaml
-# Trigger keypad-based alarm
-service: arrowhead_alarm.trigger_keypad_alarm
-data:
-  alarm_type: panic  # panic, fire, or medical
-```
+# Arm one area in away mode
+service: alarm_control_panel.alarm_arm_away
+target:
+  entity_id: alarm_control_panel.arrowhead_eci_series_area_1
 
-### Bulk Operations
+# Arm one area in stay/home mode
+service: alarm_control_panel.alarm_arm_home
+target:
+  entity_id: alarm_control_panel.arrowhead_eci_series_area_1
 
-```yaml
-# Arm multiple areas at once
-service: arrowhead_alarm.bulk_arm_areas
+# Disarm one area
+service: alarm_control_panel.alarm_disarm
+target:
+  entity_id: alarm_control_panel.arrowhead_eci_series_area_1
 data:
-  areas: [1, 2, 3]
-  mode: away  # away, stay, or home
-  delay: 1    # seconds between commands
-
-# Disarm multiple areas
-service: arrowhead_alarm.bulk_disarm_areas
-data:
-  areas: [1, 2]
-  delay: 1
-
-# Bulk zone bypass
-service: arrowhead_alarm.bulk_bypass
-data:
-  zones: [1, 2, 3, 5]
-  action: bypass  # or "unbypass"
+  code: "123"  # PIN, required
 ```
 
 ### Output Control
@@ -452,14 +424,14 @@ data:
   duration: 5  # seconds (0 = momentary)
 
 # Turn output on permanently
-service: arrowhead_alarm.turn_output_on
-data:
-  output_number: 2
+service: switch.turn_on
+target:
+  entity_id: switch.arrowhead_eci_series_output_2
 
 # Turn output off
-service: arrowhead_alarm.turn_output_off  
-data:
-  output_number: 2
+service: switch.turn_off
+target:
+  entity_id: switch.arrowhead_eci_series_output_2
 ```
 
 ### Zone Management
@@ -515,10 +487,9 @@ automation:
       - platform: time
         at: "23:00:00"
     action:
-      - service: arrowhead_alarm.arm_stay_area
-        data:
-          area: 1
-          use_mode_4: true
+      - service: alarm_control_panel.alarm_arm_home
+        target:
+          entity_id: alarm_control_panel.arrowhead_eci_series_area_1
 ```
 
 ### Zone-Based Automations

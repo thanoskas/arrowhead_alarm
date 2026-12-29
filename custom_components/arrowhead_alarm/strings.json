@@ -201,26 +201,6 @@
       "name": "Disarm",
       "description": "Disarm the ECi system"
     },
-    "arm_away_area": {
-      "name": "Arm Away (Area)",
-      "description": "Arm specific area in away mode"
-    },
-    "arm_stay_area": {
-      "name": "Arm Stay (Area)",
-      "description": "Arm specific area in stay mode"
-    },
-    "arm_home_area": {
-      "name": "Arm Home (Area)",
-      "description": "Arm specific area in home mode"
-    },
-    "disarm_area": {
-      "name": "Disarm (Area)",
-      "description": "Disarm specific area"
-    },
-    "trigger_keypad_alarm": {
-      "name": "Trigger Keypad Alarm",
-      "description": "Trigger keypad-based alarm (MODE 4 only)"
-    },
     "bypass_zone": {
       "name": "Bypass Zone",
       "description": "Bypass a zone"
@@ -233,14 +213,6 @@
       "name": "Trigger Output",
       "description": "Trigger an output"
     },
-    "turn_output_on": {
-      "name": "Turn Output On",
-      "description": "Turn an output on"
-    },
-    "turn_output_off": {
-      "name": "Turn Output Off", 
-      "description": "Turn an output off"
-    },
     "send_custom_command": {
       "name": "Send Custom Command",
       "description": "Send a custom command to the ECi panel"
@@ -252,30 +224,6 @@
     "refresh_status": {
       "name": "Refresh Status",
       "description": "Force status refresh from ECi panel"
-    },
-    "bulk_bypass": {
-      "name": "Bulk Zone Bypass",
-      "description": "Bypass or unbypass multiple zones at once"
-    },
-    "bulk_arm_areas": {
-      "name": "Bulk Arm Areas",
-      "description": "Arm multiple areas at once"
-    },
-    "bulk_disarm_areas": {
-      "name": "Bulk Disarm Areas",
-      "description": "Disarm multiple areas at once"
-    },
-    "panel_reset": {
-      "name": "Panel Reset",
-      "description": "Reset the ECi panel"
-    },
-    "panel_test": {
-      "name": "Panel Test",
-      "description": "Initiate panel self-test"
-    },
-    "emergency_disarm": {
-      "name": "Emergency Disarm",
-      "description": "Emergency disarm using master code"
     },
     "run_health_check": {
       "name": "Run Health Check",

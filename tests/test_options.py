@@ -26,7 +26,8 @@ def make_client(*_args, **_kwargs):
     client.disconnect = AsyncMock()
     client.get_status = AsyncMock(side_effect=lambda: client._status)
     client.query_unsealed_zones = AsyncMock(return_value=[])
-    client.bypass_zone = AsyncMock(return_value=True)
+    for command in ("arm_away", "arm_stay", "disarm", "bypass_zone", "unbypass_zone"):
+        setattr(client, command, AsyncMock(return_value=True))
     return client
 
 

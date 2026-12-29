@@ -517,6 +517,22 @@ async def _async_register_services(hass: HomeAssistant, entry_id: str, coordinat
             _LOGGER.error("Error in bypass_zone service: %s", err)
             raise
 
+    async def unbypass_zone_service(call: ServiceCall) -> None:
+        """Handle unbypass zone service call with validation."""
+        try:
+            coord = get_coordinator_for_service(call)
+            zone_number = call.data["zone_number"]
+            
+            _LOGGER.info("Service: Unbypass zone %d", zone_number)
+            
+            success = await coord.async_unbypass_zone(zone_number)
+            if not success:
+                raise ServiceValidationError(f"Failed to unbypass zone {zone_number}")
+                
+        except Exception as err:
+            _LOGGER.error("Error in unbypass_zone service: %s", err)
+            raise
+
     async def arm_away_service(call: ServiceCall) -> None:
         """Handle arm away service call with validation."""
         try:
@@ -531,6 +547,38 @@ async def _async_register_services(hass: HomeAssistant, entry_id: str, coordinat
                 
         except Exception as err:
             _LOGGER.error("Error in arm_away service: %s", err)
+            raise
+
+    async def arm_stay_service(call: ServiceCall) -> None:
+        """Handle arm stay service call with validation."""
+        try:
+            coord = get_coordinator_for_service(call)
+            user_code = call.data.get("user_code")
+            
+            _LOGGER.info("Service: Arm stay")
+            
+            success = await coord.async_arm_stay(user_code)
+            if not success:
+                raise ServiceValidationError("Failed to arm system in stay mode")
+                
+        except Exception as err:
+            _LOGGER.error("Error in arm_stay service: %s", err)
+            raise
+
+    async def arm_home_service(call: ServiceCall) -> None:
+        """Handle arm home service call with validation."""
+        try:
+            coord = get_coordinator_for_service(call)
+            user_code = call.data.get("user_code")
+            
+            _LOGGER.info("Service: Arm home")
+            
+            success = await coord.async_arm_home(user_code)
+            if not success:
+                raise ServiceValidationError("Failed to arm system in home mode")
+                
+        except Exception as err:
+            _LOGGER.error("Error in arm_home service: %s", err)
             raise
 
     async def disarm_service(call: ServiceCall) -> None:
@@ -548,6 +596,10 @@ async def _async_register_services(hass: HomeAssistant, entry_id: str, coordinat
         except Exception as err:
             _LOGGER.error("Error in disarm service: %s", err)
             raise
+
+    async def refresh_status_service(call: ServiceCall) -> None:
+        """Handle refresh status service call."""
+        await get_coordinator_for_service(call).async_request_refresh()
 
     async def get_area_status_service(call: ServiceCall) -> None:
         """Handle get area status service call."""
@@ -641,17 +693,17 @@ async def _async_register_services(hass: HomeAssistant, entry_id: str, coordinat
         
         # Zone management
         ("bypass_zone", bypass_zone_service, SERVICE_ZONE_BYPASS_SCHEMA),
-        ("unbypass_zone", bypass_zone_service, SERVICE_ZONE_BYPASS_SCHEMA),  # Same handler
+        ("unbypass_zone", unbypass_zone_service, SERVICE_ZONE_BYPASS_SCHEMA),
         
         # Basic arm/disarm
         ("arm_away", arm_away_service, SERVICE_ARM_DISARM_SCHEMA),
-        ("arm_stay", arm_away_service, SERVICE_ARM_DISARM_SCHEMA),  # Same handler
-        ("arm_home", arm_away_service, SERVICE_ARM_DISARM_SCHEMA),  # Same handler
+        ("arm_stay", arm_stay_service, SERVICE_ARM_DISARM_SCHEMA),
+        ("arm_home", arm_home_service, SERVICE_ARM_DISARM_SCHEMA),
         ("disarm", disarm_service, SERVICE_ARM_DISARM_SCHEMA),
         
         # Status and information
         ("get_area_status", get_area_status_service, SERVICE_AREA_STATUS_SCHEMA),
-        ("refresh_status", lambda call: get_coordinator_for_service(call).async_request_refresh(), {}),
+        ("refresh_status", refresh_status_service, {}),
         
         # Custom commands
         ("send_custom_command", send_custom_command_service, SERVICE_CUSTOM_COMMAND_SCHEMA),

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+## [2.2.8] - 2026-12-29
+
+### Fixed
+
+- **`unbypass_zone` removes the bypass** - it sent the bypass command again, so
+  the zone stayed bypassed. The bypass buttons were not affected.
+- **`arm_stay` and `arm_home` arm in stay mode** - they armed in away mode. The
+  alarm panel entities were not affected.
+- **`refresh_status` polls the panel** - it returned without doing anything.
+
+### Removed
+
+- 14 actions that were listed but never existed, so calling them always failed:
+  `arm_away_area`, `arm_stay_area`, `arm_home_area`, `disarm_area`,
+  `bulk_arm_areas`, `bulk_disarm_areas`, `bulk_bypass`, `turn_output_on`,
+  `turn_output_off`, `trigger_keypad_alarm`, `get_all_areas_status`,
+  `panel_reset`, `panel_test` and `emergency_disarm`. Use the area alarm panels,
+  output switches and bypass buttons instead.
+
 ## [2.2.7] - 2026-12-29
 
 ### Fixed
