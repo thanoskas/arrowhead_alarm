@@ -10,7 +10,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, HEALTH_CHECK, SERVICE_TIMEOUTS
+from .const import DOMAIN, HEALTH_CHECK, SERVICE_TIMEOUTS, entry_config
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -219,12 +219,12 @@ class ArrowheadECiDataUpdateCoordinator(DataUpdateCoordinator):
             zones_to_monitor = []
             if self._config_entry:
                 # Try to get from detected zones first
-                detected_zones = self._config_entry.data.get("detected_zones", [])
+                detected_zones = entry_config(self._config_entry).get("detected_zones", [])
                 if detected_zones:
                     zones_to_monitor = detected_zones
                 else:
                     # Fallback to max_zones range
-                    max_zones = self._config_entry.data.get("max_zones", 16)
+                    max_zones = entry_config(self._config_entry).get("max_zones", 16)
                     zones_to_monitor = list(range(1, max_zones + 1))
             
             if not zones_to_monitor:
@@ -909,7 +909,7 @@ class ArrowheadECiDataUpdateCoordinator(DataUpdateCoordinator):
             
             # From config entry if available
             if self._config_entry:
-                config_areas = self._config_entry.data.get("areas", [])
+                config_areas = entry_config(self._config_entry).get("areas", [])
                 if isinstance(config_areas, (list, tuple)):
                     configured_areas.update(config_areas)
             
@@ -1178,10 +1178,10 @@ class ArrowheadECiDataUpdateCoordinator(DataUpdateCoordinator):
                     "entry_id": self._config_entry.entry_id,
                     "host": self._config_entry.data.get("host", "unknown"),
                     "port": self._config_entry.data.get("port", "unknown"),
-                    "max_zones": self._config_entry.data.get("max_zones", "unknown"),
-                    "max_outputs": self._config_entry.data.get("max_outputs", "unknown"),
-                    "areas": self._config_entry.data.get("areas", "unknown"),
-                    "auto_detect_zones": self._config_entry.data.get("auto_detect_zones", "unknown"),
+                    "max_zones": entry_config(self._config_entry).get("max_zones", "unknown"),
+                    "max_outputs": entry_config(self._config_entry).get("max_outputs", "unknown"),
+                    "areas": entry_config(self._config_entry).get("areas", "unknown"),
+                    "auto_detect_zones": entry_config(self._config_entry).get("auto_detect_zones", "unknown"),
                 }
             
             return diagnostic_info

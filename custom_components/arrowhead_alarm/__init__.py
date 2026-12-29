@@ -26,6 +26,7 @@ from .const import (
     HEALTH_CHECK,
     validate_configuration_input,
     parse_areas_string,
+    entry_config,
 )
 from .arrowhead_client import ArrowheadECiClient
 from .coordinator import ArrowheadECiDataUpdateCoordinator
@@ -274,9 +275,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.info("=== REGISTERING SERVICES ===")
     await _async_register_services(hass, entry.entry_id, coordinator)
     
-    # Set up options update listener
-    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
-    
     _LOGGER.info("=== ARROWHEAD ECi ALARM PANEL SETUP COMPLETE ===")
     return True
 
@@ -327,9 +325,12 @@ async def _validate_entry_configuration(entry: ConfigEntry) -> Dict[str, Any]:
         result["config"]["username"] = entry.data.get("username", DEFAULT_USERNAME)
         result["config"]["password"] = entry.data.get("password", DEFAULT_PASSWORD)
         
+        # Zones, areas and outputs can be changed later in the options
+        settings = entry_config(entry)
+
         # Extract and validate zones configuration
-        auto_detect_zones = entry.data.get(CONF_AUTO_DETECT_ZONES, True)
-        max_zones = entry.data.get(CONF_MAX_ZONES, 16)
+        auto_detect_zones = settings.get(CONF_AUTO_DETECT_ZONES, True)
+        max_zones = settings.get(CONF_MAX_ZONES, 16)
         
         if not isinstance(max_zones, int) or max_zones < 1 or max_zones > 248:
             result["errors"].append(f"Invalid max_zones: {max_zones}")
@@ -339,7 +340,7 @@ async def _validate_entry_configuration(entry: ConfigEntry) -> Dict[str, Any]:
             result["config"]["max_zones"] = max_zones
         
         # Extract and validate areas configuration
-        areas_raw = entry.data.get(CONF_AREAS, [1])
+        areas_raw = settings.get(CONF_AREAS, [1])
         try:
             if isinstance(areas_raw, str):
                 areas = parse_areas_string(areas_raw)
@@ -365,7 +366,7 @@ async def _validate_entry_configuration(entry: ConfigEntry) -> Dict[str, Any]:
             result["valid"] = False
         
         # Extract and validate outputs configuration
-        max_outputs = entry.data.get(CONF_MAX_OUTPUTS, DEFAULT_MAX_OUTPUTS)
+        max_outputs = settings.get(CONF_MAX_OUTPUTS, DEFAULT_MAX_OUTPUTS)
         if not isinstance(max_outputs, int) or max_outputs < 1 or max_outputs > 32:
             result["errors"].append(f"Invalid max_outputs: {max_outputs}")
             result["valid"] = False
@@ -373,7 +374,7 @@ async def _validate_entry_configuration(entry: ConfigEntry) -> Dict[str, Any]:
             result["config"]["max_outputs"] = max_outputs
         
         # Add detected zones and sealed zones if available
-        detected_zones = entry.data.get("detected_zones", [])
+        detected_zones = settings.get("detected_zones", [])
         sealed_zones = entry.data.get("sealed_zones", [])
         
         if detected_zones:
@@ -469,7 +470,8 @@ async def _async_register_services(hass: HomeAssistant, entry_id: str, coordinat
         """Get coordinator for service call with validation."""
         if entry_id not in hass.data.get(DOMAIN, {}):
             raise ServiceValidationError(f"Integration entry {entry_id} not found")
-        return coordinator
+        # Look it up on every call: services outlive a reload, the coordinator does not
+        return hass.data[DOMAIN][entry_id]["coordinator"]
 
     def get_client_for_service(call: ServiceCall):
         """Get client for service call with validation."""
@@ -725,25 +727,3 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except Exception as err:
         _LOGGER.error("Error during unload: %s", err)
         return False
-
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload config entry with improved error handling."""
-    _LOGGER.info("Reloading Arrowhead ECi Panel entry: %s", entry.entry_id)
-    
-    try:
-        # Unload first
-        unload_success = await asyncio.wait_for(async_unload_entry(hass, entry), timeout=45.0)
-        
-        if unload_success:
-            # Setup again
-            await asyncio.wait_for(async_setup_entry(hass, entry), timeout=60.0)
-            _LOGGER.info("Reload completed successfully")
-        else:
-            _LOGGER.error("Reload failed during unload phase")
-            
-    except asyncio.TimeoutError:
-        _LOGGER.error("Timeout during reload")
-        raise
-    except Exception as err:
-        _LOGGER.error("Error during reload: %s", err)
-        raise

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+## [2.2.7] - 2026-12-29
+
+### Fixed
+
+- **Zones, areas, outputs and auto-detect in the options now take effect** -
+  they were saved but never read, so the panel kept the values from the initial
+  setup. Turn auto-detect off to monitor zones 1 up to the maximum you set.
+- **Saving the options no longer erases your zone names** - this happened when
+  "Configure zone names" was left unticked.
+- **One reload per save** - every save left an extra update listener behind, so
+  each following save reloaded the integration more times than the last.
+- **Actions keep working after a reload** - `arm_away`, `bypass_zone` and the
+  rest held on to the connection from before the reload.
+- An invalid area list in the options is now refused with a message.
+
+### Changed
+
+- **Home Assistant 2025.8 or newer is required.** The previous minimum in
+  `hacs.json` (2023.1) was wrong; the integration already needed 2024.11.
+- Removed two Home Assistant APIs that stop working in 2027.5 and 2027.8.
+- Removed the "Communication timeout" option, which had no effect.
+
 ## [2.2.6] - 2026-12-16
 
 ### Fixed

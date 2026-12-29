@@ -1,11 +1,10 @@
 """Tests for ECi integration lifecycle operations."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 from custom_components.arrowhead_alarm import (
     _resolve_firmware_info,
-    async_reload_entry,
     async_unload_entry,
 )
 from custom_components.arrowhead_alarm.const import DOMAIN
@@ -42,18 +41,6 @@ def test_unload_entry_disconnects_eci_resources():
     data["coordinator"].async_shutdown.assert_awaited_once()
     data["client"].disconnect.assert_awaited_once()
     assert entry.entry_id not in hass.data[DOMAIN]
-
-
-def test_reload_entry_calls_current_setup_and_unload():
-    hass = MagicMock()
-    entry = make_entry()
-
-    with patch("custom_components.arrowhead_alarm.async_unload_entry", new=AsyncMock(return_value=True)) as unload, \
-         patch("custom_components.arrowhead_alarm.async_setup_entry", new=AsyncMock()) as setup:
-        asyncio.run(async_reload_entry(hass, entry))
-
-    unload.assert_awaited_once_with(hass, entry)
-    setup.assert_awaited_once_with(hass, entry)
 
 
 def test_resolve_firmware_info_keeps_known_persisted_version_when_client_is_unknown():

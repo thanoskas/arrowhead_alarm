@@ -34,7 +34,19 @@
 
 ---
 
-## 🎉 What's New in Version 2.2.5
+## 🎉 What's New in Version 2.2.7
+
+- ✅ **Options take effect** - zones, areas, outputs and auto-detect can now be changed after setup
+- ✅ **Zone names survive** - saving the options no longer erases them
+- ✅ **Clean reloads** - one reload per save, and actions keep working afterwards
+- ⚠️ **Requires Home Assistant 2025.8 or newer**
+
+## What's New in Version 2.2.6
+
+- ✅ **Real-time events** - zone and area changes reach Home Assistant as soon as the panel reports them (#15)
+- ✅ **Confirmed commands** - a command the panel refuses now shows an error (#13)
+
+## What's New in Version 2.2.5
 
 - ✅ **"Ready to arm" sensor fixed** - no longer shows "Unsafe" when the panel is ready; it now reports a plain On/Off (#8). Restart Home Assistant once after updating if the old wording sticks.
 - ✅ **Zone auto-detection works** - the P4075/P4076 register queries now actually reach the panel and understand its `OK` + data reply pattern (#9, #11)
@@ -254,13 +266,13 @@ This integration provides complete Home Assistant support for **Arrowhead ECi Se
 
 1. **Download Files**:
    ```bash
-   wget https://github.com/thanoskas/arrowhead_alarm/archive/refs/tags/v2.2.5.zip
-   unzip v2.2.5.zip
+   wget https://github.com/thanoskas/arrowhead_alarm/archive/refs/tags/v2.2.7.zip
+   unzip v2.2.7.zip
    ```
 
 2. **Copy Integration**:
    ```bash
-   cp -r arrowhead_alarm-2.2.5/custom_components/arrowhead_alarm /config/custom_components/
+   cp -r arrowhead_alarm-2.2.7/custom_components/arrowhead_alarm /config/custom_components/
    ```
 
 3. **Restart Home Assistant** and add the integration through the UI.
@@ -596,7 +608,7 @@ automation:
 
 **Problem**: Wrong zone count  
 **Solutions**:
-- ✅ Override max zones in options
+- ✅ Turn off auto-detect in options, then set the maximum zones
 - ✅ Check expander configuration
 - ✅ Verify zone programming
 

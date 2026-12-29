@@ -30,6 +30,7 @@ from .const import (
     ATTR_ACTIVE_AREAS,
     ATTR_PROTOCOL_MODE,
     ATTR_FIRMWARE_VERSION,
+    entry_config,
 )
 from .coordinator import ArrowheadECiDataUpdateCoordinator
 
@@ -113,9 +114,10 @@ async def _ensure_zones_initialized_fixed(coordinator, config_entry: ConfigEntry
     """FIXED: Ensure all configured zones are initialized including sealed zones."""
     try:
         # Get zone configuration
-        auto_detect_zones = config_entry.data.get("auto_detect_zones", True)
-        max_zones = config_entry.data.get("max_zones", 16)
-        detected_zones = config_entry.data.get("detected_zones", [])
+        config = entry_config(config_entry)
+        auto_detect_zones = config.get("auto_detect_zones", True)
+        max_zones = config.get("max_zones", 16)
+        detected_zones = config.get("detected_zones", [])
         sealed_zones = config_entry.data.get("sealed_zones", [])  # FIXED: Get sealed zones
         
         _LOGGER.info("FIXED zone initialization: auto_detect=%s, max_zones=%d, detected=%s, sealed=%s", 
@@ -202,7 +204,7 @@ async def _ensure_zones_initialized_fixed(coordinator, config_entry: ConfigEntry
 
 def _get_manual_areas_from_config(config_entry: ConfigEntry) -> list:
     """Get manually configured areas from config entry."""
-    areas = config_entry.data.get("areas", [1])
+    areas = entry_config(config_entry).get("areas", [1])
     
     if isinstance(areas, str):
         # Parse string format "1,2,3"
@@ -286,11 +288,9 @@ class ArrowheadECiAlarmControlPanel(CoordinatorEntity, AlarmControlPanelEntity):
         if version and version != "Unknown":
             self._firmware_version = version
             self._attr_device_info["sw_version"] = version
-            if self.hass is not None:
+            if self.hass is not None and self.device_entry is not None:
                 registry = dr.async_get(self.hass)
-                # async_get_device (not async_get_device_by_identifier) so the
-                # integration keeps working on HA older than 2026.8
-                device = registry.async_get_device(identifiers={(DOMAIN, self._config_entry.entry_id)})
+                device = registry.async_get(self.device_entry.id)
                 if device is not None and device.sw_version != version:
                     registry.async_update_device(device.id, sw_version=version)
 
@@ -743,11 +743,9 @@ class ArrowheadECiAreaAlarmControlPanel(CoordinatorEntity, AlarmControlPanelEnti
         if version and version != "Unknown":
             self._firmware_version = version
             self._attr_device_info["sw_version"] = version
-            if self.hass is not None:
+            if self.hass is not None and self.device_entry is not None:
                 registry = dr.async_get(self.hass)
-                # async_get_device (not async_get_device_by_identifier) so the
-                # integration keeps working on HA older than 2026.8
-                device = registry.async_get_device(identifiers={(DOMAIN, self._config_entry.entry_id)})
+                device = registry.async_get(self.device_entry.id)
                 if device is not None and device.sw_version != version:
                     registry.async_update_device(device.id, sw_version=version)
 

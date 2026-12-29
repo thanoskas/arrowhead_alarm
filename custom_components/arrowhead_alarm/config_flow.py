@@ -26,6 +26,8 @@ from .const import (
     supports_mode_4,
     get_optimal_protocol_mode,
     ProtocolMode,
+    entry_config,
+    validate_configuration_input,
 )
 from .arrowhead_client import ArrowheadECiClient
 
@@ -35,7 +37,6 @@ class ArrowheadAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow for Arrowhead Alarm Panel - FIXED BASED ON ACTUAL PANEL."""
 
     VERSION = 3
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_PUSH
 
     def __init__(self):
         """Initialize the config flow."""
@@ -879,35 +880,37 @@ class ArrowheadAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return ArrowheadAlarmOptionsFlowHandler()
 
 
-class ArrowheadAlarmOptionsFlowHandler(config_entries.OptionsFlow):
+class ArrowheadAlarmOptionsFlowHandler(config_entries.OptionsFlowWithReload):
     """Handle options flow."""
 
     async def async_step_init(self, user_input: Optional[Dict[str, Any]] = None) -> FlowResult:
         """Manage the options."""
+        errors = {}
+        current = entry_config(self.config_entry)
+
         if user_input is not None:
-            # Validate areas before saving
-            if CONF_AREAS in user_input:
-                areas_str = user_input[CONF_AREAS]
-                try:
-                    areas = [int(x.strip()) for x in areas_str.split(",") if x.strip().isdigit()]
-                    if len(areas) > 8:
-                        areas = areas[:8]
-                        user_input[CONF_AREAS] = ",".join(map(str, areas))
-                except (ValueError, AttributeError):
-                    user_input[CONF_AREAS] = "1"
+            areas = validate_configuration_input("areas", user_input[CONF_AREAS].replace(" ", ""))
+            if areas["valid"] and max(areas["processed_value"]) <= 32:
+                configure_zone_names = user_input.pop("configure_zone_names", False)
+                # Start from the stored options so the zone names survive
+                options = {
+                    **self.config_entry.options,
+                    **user_input,
+                    CONF_AREAS: areas["processed_value"],
+                }
+                if configure_zone_names:
+                    self._base_options = options
+                    return await self.async_step_zone_names()
+                return self.async_create_entry(title="", data=options)
 
-            if user_input.pop("configure_zone_names", False):
-                # Keep the settings from this form and continue to zone naming
-                self._base_options = user_input
-                return await self.async_step_zone_names()
-
-            return self.async_create_entry(title="", data=user_input)
+            errors[CONF_AREAS] = "invalid_areas"
+            current.update(user_input)
 
         # Get current configuration
-        current_max_zones = self.config_entry.data.get(CONF_MAX_ZONES, 16)
-        current_areas = self.config_entry.data.get(CONF_AREAS, [1])
-        current_auto_detect = self.config_entry.data.get(CONF_AUTO_DETECT_ZONES, True)
-        current_max_outputs = self.config_entry.data.get(CONF_MAX_OUTPUTS, DEFAULT_MAX_OUTPUTS)
+        current_max_zones = current.get(CONF_MAX_ZONES, 16)
+        current_areas = current.get(CONF_AREAS, [1])
+        current_auto_detect = current.get(CONF_AUTO_DETECT_ZONES, True)
+        current_max_outputs = current.get(CONF_MAX_OUTPUTS, DEFAULT_MAX_OUTPUTS)
         
         # Format current areas for display
         if isinstance(current_areas, list):
@@ -925,12 +928,8 @@ class ArrowheadAlarmOptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=vol.Schema({
                 vol.Optional(
                     "scan_interval",
-                    default=self.config_entry.options.get("scan_interval", 30)
+                    default=current.get("scan_interval", 30)
                 ): vol.All(vol.Coerce(int), vol.Range(min=10, max=300)),
-                vol.Optional(
-                    "timeout",
-                    default=self.config_entry.options.get("timeout", 10)
-                ): vol.All(vol.Coerce(int), vol.Range(min=5, max=60)),
                 vol.Optional(
                     CONF_AUTO_DETECT_ZONES,
                     default=current_auto_detect
@@ -952,6 +951,7 @@ class ArrowheadAlarmOptionsFlowHandler(config_entries.OptionsFlow):
                     default=False
                 ): bool,
             }),
+            errors=errors,
             description_placeholders={
                 "mode_4_info": mode_4_info,
             }
@@ -987,7 +987,7 @@ class ArrowheadAlarmOptionsFlowHandler(config_entries.OptionsFlow):
                 detected_zones = sorted(coordinator.data["zones"].keys())[:16]
         
         if not detected_zones:
-            max_zones = min(self.config_entry.data.get(CONF_MAX_ZONES, 16), 16)
+            max_zones = min(entry_config(self.config_entry).get(CONF_MAX_ZONES, 16), 16)
             detected_zones = list(range(1, max_zones + 1))
         
         # Create schema for zone naming

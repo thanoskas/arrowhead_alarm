@@ -75,13 +75,15 @@
     }
   },
   "options": {
+    "error": {
+      "invalid_areas": "Areas must be comma-separated numbers between 1 and 32 (e.g., '1,2,3')"
+    },
     "step": {
       "init": {
         "title": "Arrowhead ECi Panel Options",
         "description": "Adjust settings for your ECi Series panel.\n\n⚠️ **Areas Configuration:** Areas are manually specified during setup. Change carefully as this affects which areas Home Assistant monitors.\n\n{mode_4_info}",
         "data": {
           "scan_interval": "Update interval (seconds)",
-          "timeout": "Communication timeout (seconds)",
           "auto_detect_zones": "Auto-detect zones",
           "max_zones": "Maximum zones to monitor",
           "areas": "Active areas (manual, required)",
@@ -90,9 +92,8 @@
         },
         "data_description": {
           "scan_interval": "How often to poll the ECi panel for status updates (10-300 seconds)",
-          "timeout": "Maximum time to wait for panel responses (5-60 seconds)",
           "auto_detect_zones": "Automatically detect zones from ECi panel configuration using status parsing",
-          "max_zones": "Maximum zone number to monitor (1-248 for ECi panels)",
+          "max_zones": "Highest zone number to monitor when auto-detect is off (1-248 for ECi panels)",
           "areas": "Active areas as comma-separated numbers (1-32 for ECi panels) - REQUIRED MANUAL INPUT",
           "max_outputs": "How many outputs to create switches for (1-32 for ECi panels)",
           "configure_zone_names": "Set custom names for your zones"

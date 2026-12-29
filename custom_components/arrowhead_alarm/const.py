@@ -428,6 +428,16 @@ def parse_areas_string(areas_str: str) -> List[int]:
         _LOGGER.error("Error parsing areas string '%s': %s", areas_str, err)
         return [1]  # Safe fallback
 
+def entry_config(entry) -> Dict[str, Any]:
+    """Return the setup data with the saved options applied on top."""
+    config = {**entry.data, **entry.options}
+    if isinstance(config.get(CONF_AREAS), str):
+        config[CONF_AREAS] = parse_areas_string(config[CONF_AREAS])
+    if not config.get(CONF_AUTO_DETECT_ZONES, True):
+        # Manual mode: zones are 1..max_zones, whatever setup once detected
+        config["detected_zones"] = []
+    return config
+
 def format_areas_for_display(areas: List[int]) -> str:
     """Format areas list for display in UI - IMPROVED."""
     try:

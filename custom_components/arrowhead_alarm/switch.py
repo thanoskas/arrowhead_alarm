@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DOMAIN, entry_config
 from .coordinator import ArrowheadECiDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -104,7 +104,7 @@ async def _get_outputs_for_switches(coordinator, config_entry: ConfigEntry, clie
     
     # Priority 3: Get from config entry (manual configuration)
     if not outputs_to_create:
-        max_outputs = config_entry.data.get("max_outputs", 4)
+        max_outputs = entry_config(config_entry).get("max_outputs", 4)
         if max_outputs and max_outputs > 0:
             outputs_to_create = set(range(1, max_outputs + 1))
             _LOGGER.info("Using manual output configuration: 1-%d (%d outputs)", 

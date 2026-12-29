@@ -41,7 +41,7 @@ def test_alarm_panel_reports_disarmed(alarm_panel, mock_coordinator):
 
 def test_alarm_entity_refreshes_firmware_version_and_device_registry():
     registry = MagicMock()
-    registry.async_get_device.return_value = MagicMock(id="dev-123", sw_version="10.3.51")
+    registry.async_get.return_value = MagicMock(id="dev-123", sw_version="10.3.51")
 
     coordinator = MagicMock()
     coordinator.data = {
@@ -62,6 +62,7 @@ def test_alarm_entity_refreshes_firmware_version_and_device_registry():
         {"version": "Unknown", "protocol_mode": 4, "mode_4_active": False, "supports_mode_4": True},
     )
     entity.hass = MagicMock()
+    entity.device_entry = MagicMock(id="dev-123")
     with patch("homeassistant.helpers.device_registry.async_get", return_value=registry):
         entity._sync_firmware_metadata()
         assert entity.extra_state_attributes["firmware_version"] == "10.3.51"
@@ -77,7 +78,7 @@ def test_alarm_entity_refreshes_firmware_version_and_device_registry():
     assert entity._firmware_version == "11.0.0"
     assert entity.extra_state_attributes["firmware_version"] == "11.0.0"
     registry.async_update_device.assert_called_once_with("dev-123", sw_version="11.0.0")
-    registry.async_get_device.assert_called_with(identifiers={(DOMAIN, "entry-1")})
+    registry.async_get.assert_called_with("dev-123")
 
 
 @pytest.mark.asyncio
